@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>game simulator seru</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:arial}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff}
+button{padding:18px 50px;font-size:24px;border:0;border-radius:8px;background:#2ecc71;color:#000}
+#hint{opacity:.7;font-size:14px}
+
+@keyframes bg{0%{background:#000}25%{background:#300}50%{background:#f00}75%{background:#fff}100%{background:#000}}
+.prank{animation:bg .06s infinite}
+
+@keyframes panic{
+  0%{transform:translate(0,0)}
+  25%{transform:translate(14px,-14px)}
+  50%{transform:translate(-14px,14px)}
+  75%{transform:translate(14px,14px)}
+  100%{transform:translate(-14px,-14px)}
+}
+body.panic{animation:panic .08s infinite}
+
+.text{position:absolute;font-weight:900;color:#fff;text-shadow:0 0 20px red}
+.haha{position:absolute;font-weight:900;font-style:italic;color:#b00000;
+  animation:blink .07s infinite, spin .9s linear infinite}
+@keyframes blink{0%{opacity:1}50%{opacity:.1}100%{opacity:1}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+.blood{
+  position:absolute;width:140px;height:140px;border-radius:50%;
+  background:radial-gradient(circle,#ff0000 0%,#900000 45%,rgba(0,0,0,0) 70%);
+  filter:blur(1px);animation:blink .12s infinite
+}
+</style>
+</head>
+<body>
+
+<div id="menu">
+  <button id="play">▶ play</button>
+  <div id="hint">kalo belum bunyi, klik lagi</div>
+</div>
+
+<audio id="audio" src="idiot.mp3" preload="auto" loop></audio>
+
+<script>
+const btn = document.getElementById("play");
+const audio = document.getElementById("audio");
+let started = false;
+
+function startChaos(){
+  if(started) return;
+  started = true;
+
+  document.getElementById("menu").remove();
+  document.body.classList.add("prank","panic");
+  document.documentElement.requestFullscreen?.();
+
+  // teks serem
+  const scary=["YOU ARE IDIOT","NO ESCAPE","LOOK AT ME","RUN","HAHAHAHA"];
+  setInterval(()=>{
+    const t=document.createElement("div");
+    t.className="text";
+    t.textContent=scary[Math.floor(Math.random()*scary.length)];
+    t.style.left=Math.random()*100+"vw";
+    t.style.top=Math.random()*100+"vh";
+    t.style.fontSize=(36+Math.random()*180)+"px";
+    document.body.appendChild(t);
+    setTimeout(()=>t.remove(),2200);
+  },120);
+
+  // hahaha brutal
+  setInterval(()=>{
+    for(let i=0;i<5;i++){
+      const h=document.createElement("div");
+      h.className="haha";
+      h.textContent="HAHAHAHAHAHA";
+      h.style.left=(Math.random()*120-10)+"vw";
+      h.style.top=(Math.random()*120-10)+"vh";
+      h.style.fontSize=(60+Math.random()*240)+"px";
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(),3000);
+    }
+  },170);
+
+  // darah banyak
+  setInterval(()=>{
+    for(let i=0;i<7;i++){
+      const b=document.createElement("div");
+      b.className="blood";
+      b.style.left=Math.random()*100+"vw";
+      b.style.top=Math.random()*100+"vh";
+      b.style.transform="scale("+(0.6+Math.random()*1.6)+")";
+      document.body.appendChild(b);
+      setTimeout(()=>b.remove(),3500);
+    }
+  },230);
+}
+
+btn.addEventListener("click", ()=>{
+  // LAYER 1: paksa audio di gesture
+  audio.currentTime = 0;
+  audio.muted = false;
+  audio.volume = 1;
+  const p = audio.play();
+
+  // kalo gagal, layer 2: klik kedua bakal nyoba lagi
+  if(p && p.catch){
+    p.catch(()=>{ /* diem aja, hint sudah ada */ });
+  }
+
+  startChaos();
+});
+
+// LAYER 2: sentuhan apa pun = coba play lagi
+document.addEventListener("touchstart", ()=>{
+  if(!started) return;
+  audio.play().catch(()=>{});
+}, {passive:true});
+</script>
+
+</body>
+</html>
